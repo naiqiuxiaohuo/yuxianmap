@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>蔚县青年实践地图</title>
+<style>
+html, body {height:100%; margin:0; padding:0;}
+#map {height:100%; width:100%;}
+
+/* 图片与文字容器 */
+#imageContainer {
+  position:absolute;
+  top:50px;
+  right:50px;
+  display:none;
+  z-index:1000;
+  background: rgba(255,255,255,0.95);
+  padding:15px;
+  border-radius:12px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.3);
+  display:flex;
+  max-width:750px;
+}
+
+#imageText {
+  flex:1;
+  margin-right:15px;
+  font-family:"Microsoft YaHei";
+  font-size:14px;
+  color:#333;
+  overflow:auto;
+  max-height:450px;
+  line-height:1.6;
+}
+
+#imageArea {
+  flex:1;
+  position:relative;
+}
+
+#placeImage {
+  width:320px;
+  height:auto;
+  border-radius:8px;
+  transition:opacity 0.5s;
+}
+
+/* 关闭按钮 */
+#closeBtn {
+  position:absolute;
+  top:6px;
+  right:8px;
+  background:#ff4d4d;
+  color:#fff;
+  border:none;
+  border-radius:50%;
+  width:24px;
+  height:24px;
+  cursor:pointer;
+  font-size:16px;
+  line-height:22px;
+  text-align:center;
+  z-index:1001;
+}
+#closeBtn:hover {background:#e60000;}
+</style>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+<body>
+<div id="map"></div>
+
+<div id="imageContainer">
+  <div id="imageText"></div>
+  <div id="imageArea">
+    <button id="closeBtn">×</button>
+    <img id="placeImage" src="" alt="图片展示">
+  </div>
+</div>
+
+<script>
+const map = L.map('map').setView([39.85, 114.6],10);
+L.tileLayer('https://t{s}.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=62b97b49e9b82474ab034573a4a66d1c', {
+  subdomains: ['0','1','2','3','4','5','6','7'],
+  attribution: '天地图 © 国家测绘地理信息局'
+}).addTo(map);
+
+
+// 标记点信息
+const places = [
+  {name:"基层法治与法律服务", coords:[39.843,114.578], key:"place1"},
+  {name:"暖泉古镇", coords:[39.810,114.420], key:"place2"},
+  {name:"蔚县博物馆AR体验区", coords:[39.860,114.640], key:"place3"},
+  {name:"智慧农业示范园区", coords:[39.790,114.630], key:"place4"},
+  {name:"生态保护监测与青年实践", coords:[39.880,114.500], key:"place5"}
+];
+
+// 每个点图片与文字（文字已丰富）
+const placeSlides = {
+  place1:{
+    images:["images/place1_1.jpg","images/place1_2.jpg"],
+    desc:[
+      "蔚县基层法院强化人民法庭诉讼服务站建设，深入代王城人民法庭等基层法庭。通过与综治部门、乡镇街道协作，推广非诉讼纠纷解决模式，实现矛盾纠纷‘源头化解、就地化解、实质化解’，累计审理案件1800余件，充分体现公平正义的法治精神。",
+      "公共法律服务中心及法律援助中心为群众提供免费法律咨询、代理、刑事辩护等服务，尤其保障经济困难公民和符合法定条件当事人的合法权益。通过专业法律支持，让百姓在法律面前真正感受到权利保障的法治精神。此外，环保执法方面，蔚县生态环境局联合多部门对中重型柴油货车尾气及后处理装置进行监管和整改，体现依法治理与社会责任。"
+    ]
+  },
+  place2:{
+    images:["images/place2_1.jpg","images/place2_2.jpg","images/place2_3.jpg","images/place2_4.jpg","images/place2_5.jpg"],
+    desc:[
+      "暖泉镇，名列第二批中国历史文化名镇，因镇中四季不涸温泉而得名。这泓暖流滋养着北方大地，彰显自然与文化的和谐。",
+      "镇内古城墙与城门保存完好，无声诉说着历史辉煌。明清古民居、寺庙、戏楼青砖灰瓦、雕梁画栋，文化韵味浓厚。",
+      "古镇建筑群中保存的雕刻、砖雕、屋檐装饰精致，呈现厚重历史感，游客可感受到传统建筑工艺的独特魅力。",
+      "西古堡融合古城堡、戏楼、寺院与宅院于一体，布局严谨，结构巧妙，是古镇标志性建筑，承载丰富历史记忆。",
+      "街巷与民居沿河分布，整体风貌古朴厚重，每一条街道都散发浓郁的历史文化气息，游客仿佛穿越时空，感受古镇魅力。"
+    ]
+  },
+  place3:{
+    images:[
+      "images/place3_1.jpg","images/place3_2.jpg","images/place3_3.jpg","images/place3_4.jpg","images/place3_5.jpg",
+      "images/place3_6.jpg","images/place3_7.jpg","images/place3_8.jpg","images/place3_9.jpg","images/place3_10.jpg"
+    ],
+    desc:Array(10).fill("蔚县博物馆AR互动体验区以“穿越蔚州，寻迹文明”为主题，游客通过AR体验虚拟剪纸创作、操控皮影人物表演、观看文物历史场景重现等，提供沉浸式文化体验，增强历史文化认知和互动感。")
+  },
+  place4:{
+    images:["images/place4_1.jpg","images/place4_2.jpg","images/place4_3.jpg"],
+    desc:Array(3).fill("中荷智慧农业科技合作示范园区及无人农场试验示范项目，通过引进荷兰精准种植技术、建设智慧农业信息平台及无人农场试验基地，实现农业现代化、智能化与数字化发展，为蔚县农业科技创新提供实践样本。")
+  },
+  place5:{
+    images:["images/place5_1.jpg","images/place5_2.jpg","images/place5_3.jpg","images/place5_4.jpg","images/place5_5.jpg"],
+    desc:[
+      "河北小五台山国家级自然保护区是重要生态监测区，保护暖温带森林生态系统和褐马鸡、兰科植物等国家重点物种，同时建设遥测式土壤水分观测、植被观测系统，填补县域生态自动化监测空白。",
+      "小五台山管理中心依托蔚县团委‘桑梓计划’，招募青年志愿者参与生态科研监测，发挥专业特长，促进生态保护与科研结合。",
+      "共青团张家口市委等单位在涌泉庄乡组织青少年志愿者开展植树护绿行动，种植‘青年林’，通过实际行动参与生态修复。",
+      "金钱豹：这是保护区工作人员通过红外触发相机拍摄到的金钱豹，它是小五台山食物链顶级物种，也是生态质量的标志性物种，象征自然生态健康与保护成效。",
+      "褐马鸡：褐马鸡是国家一级保护动物，以下是在保护区内拍摄到的褐马鸡照片，展示了生态监测成果与青年参与生态修复的积极作用。"
+    ]
+  }
+};
+
+let slides=[], currentIndex=0, slideInterval;
+const container=document.getElementById("imageContainer");
+const img=document.getElementById("placeImage");
+const textEl=document.getElementById("imageText");
+
+places.forEach(p=>{
+  const marker=L.marker(p.coords).addTo(map).bindPopup(p.name);
+  marker.on('click', e=>{
+    e.originalEvent.stopPropagation();
+    showImages(placeSlides[p.key]);
+  });
+});
+
+function showImages(data){
+  container.style.display="flex";
+  slides=data.images;
+  currentIndex=0;
+  textEl.textContent=data.desc[currentIndex];
+  img.src=slides[currentIndex];
+  clearInterval(slideInterval);
+  slideInterval=setInterval(()=>{
+    currentIndex=(currentIndex+1)%slides.length;
+    img.style.opacity=0;
+    setTimeout(()=>{
+      img.src=slides[currentIndex];
+      textEl.textContent=data.desc[currentIndex];
+      img.style.opacity=1;
+    },300);
+  },2500);
+}
+
+function hideImages(){container.style.display="none"; clearInterval(slideInterval);}
+document.getElementById("closeBtn").addEventListener("click", hideImages);
+map.on('click', hideImages);
+
+</script>
+</body>
+</html>
